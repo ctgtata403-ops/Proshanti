@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রশান্তি - ফিক্সড মুড ও স্টোরি UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #03080e;
+            --neon-blue: #4db8ff;
+            --card-glass: rgba(13, 37, 63, 0.7);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Anek Bangla', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .phone-container {
+            width: 360px;
+            height: 700px;
+            background: linear-gradient(180deg, #0d253f 0%, #03080e 100%);
+            border-radius: 35px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9);
+            border: 1px solid #1a2a3a;
+            position: relative;
+        }
+
+        .header-section { margin-bottom: 15px; }
+        h2 { color: var(--neon-blue); font-size: 24px; margin: 0; }
+        .subtitle { color: #718096; font-size: 13px; margin: 5px 0; }
+
+        /* প্রধান কন্টেন্ট বক্স */
+        .content-box {
+            flex: 1;
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: var(--card-glass);
+            overflow-y: auto;
+            scrollbar-width: none;
+            transition: all 0.3s ease;
+        }
+        .content-box::-webkit-scrollbar { display: none; }
+
+        #display-mood {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .quote-item {
+            animation: fadeIn 0.4s ease forwards;
+            margin-bottom: 20px;
+        }
+
+        .quote-main { font-size: 18px; line-height: 1.6; color: #cbd5e0; }
+        .quote-source { font-size: 13px; color: var(--neon-blue); font-weight: bold; margin-top: 5px; }
+
+        .story-link {
+            display: inline-block;
+            margin-top: 12px;
+            font-size: 13px;
+            background: rgba(77, 184, 255, 0.15);
+            padding: 6px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid var(--neon-blue);
+            transition: 0.3s;
+        }
+        .story-link:hover { background: var(--neon-blue); color: #000; }
+
+        /* স্লাইডার / নেভিগেশন */
+        .timeline-wrapper {
+            height: 80px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .timeline-scroller {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            width: 100%;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+            padding: 0 10px;
+        }
+        .timeline-scroller::-webkit-scrollbar { display: none; }
+
+        .nav-item {
+            flex: 0 0 auto;
+            scroll-snap-align: center;
+            padding: 0 20px;
+            font-size: 16px;
+            color: #4a5568;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .nav-item.active {
+            color: var(--neon-blue);
+            font-size: 22px;
+            transform: scale(1.1);
+        }
+
+        .spacer { flex: 0 0 35%; }
+
+        /* পপ-আপ মডাল */
+        .modal {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #051629;
+            z-index: 100;
+            padding: 35px 25px;
+            display: none;
+            box-sizing: border-box;
+            border-radius: 35px;
+            animation: slideUp 0.4s ease;
+        }
+        .modal-title { color: var(--neon-blue); font-size: 22px; margin-bottom: 15px; font-weight: 700; }
+        .modal-body { font-size: 15.5px; line-height: 1.8; color: #cbd5e0; text-align: justify; }
+        .close-btn { 
+            margin-top: 25px; background: var(--neon-blue); border: none; 
+            padding: 10px 25px; border-radius: 12px; cursor: pointer; font-family: 'Anek Bangla'; font-weight: bold;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="header-section">
+        <h2>প্রশান্তি</h2>
+        <p class="subtitle">মুড সিলেক্ট করুন বা স্লাইড করুন</p>
+    </div>
+
+    <div class="content-box">
+        <span id="display-mood">বিষণ্ণ</span>
+        <div id="content-list"></div>
+    </div>
+
+    <div class="timeline-wrapper">
+        <div class="timeline-scroller" id="scroller">
+            <div class="spacer"></div>
+            <span class="nav-item active" onclick="clickMood(this)" data-mood="বিষণ্ণ">বিষণ্ণ</span>
+            <span class="nav-item" onclick="clickMood(this)" data-mood="উদ্বিগ্ন">উদ্বিগ্ন</span>
+            <span class="nav-item" onclick="clickMood(this)" data-mood="রাগান্বিত">রাগান্বিত</span>
+            <span class="nav-item" onclick="clickMood(this)" data-mood="খুশি">খুশি</span>
+            <span class="nav-item" onclick="clickMood(this)" data-mood="অনুতপ্ত">অনুতপ্ত</span>
+            <div class="spacer"></div>
+        </div>
+    </div>
+
+    <div id="storyModal" class="modal">
+        <div class="modal-title" id="m-title"></div>
+        <div class="modal-body" id="m-body"></div>
+        <button class="close-btn" onclick="closeModal()">ফিরে যান</button>
+    </div>
+</div>
+
+<script>
+    const moodDatabase = {
+        "বিষণ্ণ": {
+            quote: "নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।",
+            source: "সূরা আল-ইনশিরাহ: ৬",
+            storyT: "হযরত আইয়ুব (আ.)-এর ধৈর্য",
+            storyB: "হযরত আইয়ুব (আ.) দীর্ঘ বছর কঠিন অসুস্থতা ও কষ্টের মধ্যে ছিলেন। তাঁর সব সহায়-সম্পদ শেষ হয়ে গিয়েছিল, কিন্তু তিনি কখনো আল্লাহর ওপর থেকে আস্থা হারাননি। তিনি সবসময় বলতেন, আল্লাহ যখন আমাকে দীর্ঘকাল সুখে রেখেছেন, তখন অল্প সময়ের দুঃখ কেন আমি সহ্য করব না? তাঁর এই চরম বিষণ্ণ মুহূর্তের ধৈর্যই তাঁকে পরে হারানো সব কিছু ফিরিয়ে দিয়েছিল।"
+        },
+        "উদ্বিগ্ন": {
+            quote: "জেনে রেখো, আল্লাহর জিকিরেই অন্তর প্রশান্ত হয়।",
+            source: "সূরা আর-রাদ: ২৮",
+            storyT: "ইমাম গাজ্জালির প্রশান্তি",
+            storyB: "ইমাম গাজ্জালি একবার জ্ঞান আহরণ করে ফিরছিলেন, তখন দস্যুরা তাঁর নোটখাতাগুলো কেড়ে নেয়। দস্যু সর্দার তাকে ব্যঙ্গ করে বলেছিল, ‘তোমার সব জ্ঞান তো আমার হাতে’। এই দুশ্চিন্তায় না পড়ে ইমাম গাজ্জালি সংকল্প করলেন যে তিনি সব জ্ঞান মুখস্থ করবেন যাতে কোনো দস্যু তা কেড়ে নিতে না পারে। উদ্বেগ তাঁকে একজন মহান হাফেজ ও তাত্ত্বিক করে তুলেছিল।"
+        },
+        "রাগান্বিত": {
+            quote: "প্রকৃত বীর সে নয় যে কুস্তিতে জিতে, বরং সে যে রাগের সময় নিজেকে নিয়ন্ত্রণ করে।",
+            source: "সহীহ বুখারী",
+            storyT: "মালিক বিন আশতারের ধৈর্য",
+            storyB: "হযরত আলী (রা.)-এর প্রধান সেনাপতি মালিক বিন আশতার বাজারের ভেতর দিয়ে যাচ্ছিলেন। এক সাধারণ লোক তাঁকে চিনতে না পেরে তাঁর দিকে ময়লা ছুড়ে মারে। মালিক বিন আশতার রেগে না গিয়ে সোজা মসজিদে গিয়ে ওই লোকটির হেদায়েতের জন্য দোয়া করতে লাগলেন। তাঁর এই নিয়ন্ত্রণ দেখে লোকটি লজ্জিত হয়ে পরে তাঁর কাছে মাফ চায়।"
+        },
+        "খুশি": {
+            quote: "যদি তোমরা শুকরিয়া আদায় করো, তবে আমি অবশ্যই তোমাদের বাড়িয়ে দেব।",
+            source: "সূরা ইব্রাহিম: ৭",
+            storyT: "সুলাইমান (আ.) ও পিঁপড়া",
+            storyB: "হযরত সুলাইমান (আ.) যখন তাঁর বিশাল বাহিনী নিয়ে যাচ্ছিলেন, তখন একটি পিঁপড়ার কথা শুনে তিনি মুচকি হাসেন। তিনি তাঁর এই ক্ষমতা ও সামর্থ্যের জন্য কোনো অহংকার না করে বরং আল্লাহর কাছে শুকরিয়া আদায় করেছিলেন। তিনি দোয়া করেছিলেন যেন তিনি আজীবন এই নেয়ামতের জন্য কৃতজ্ঞ থাকতে পারেন।"
+        },
+        "অনুতপ্ত": {
+            quote: "নিশ্চয়ই আল্লাহ তওবাকারীদের ভালোবাসেন।",
+            source: "সূরা আল-বাকারাহ: ২২২",
+            storyT: "বনী ইসরায়েলের সেই খুনি",
+            storyB: "এক ব্যক্তি ৯৯ জন মানুষকে হত্যা করার পর অনুতপ্ত হয়ে বাঁচার পথ খুঁজছিল। একজন আলেম তাকে পরামর্শ দেন তওবা করে অন্য একটি ভালো এলাকায় চলে যেতে। সে পথেই মারা যায়। কিন্তু তার অনুতপ্ত হৃদয়ের আকুতি দেখে আল্লাহ তাকে ক্ষমা করে জান্নাত দান করেন। অনুশোচনা যে কোনো গুনাহকে ধুয়ে দিতে পারে।"
+        }
+    };
+
+    const scroller = document.getElementById('scroller');
+    const navItems = document.querySelectorAll('.nav-item');
+    const displayMood = document.getElementById('display-mood');
+    const contentList = document.getElementById('content-list');
+
+    function updateUI(mood) {
+        displayMood.innerText = mood;
+        const item = moodDatabase[mood];
+        
+        contentList.innerHTML = `
+            <div class="quote-item">
+                <div class="quote-main">“${item.quote}”</div>
+                <div class="quote-source">— ${item.source}</div>
+                <div class="story-link" onclick="openModal('${item.storyT}', '${item.storyB}')">পুরো গল্পটি পড়ুন →</div>
+            </div>
+        `;
+    }
+
+    // ক্লিক করলে মুড পরিবর্তন
+    function clickMood(element) {
+        const mood = element.getAttribute('data-mood');
+        element.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+        setActive(element);
+        updateUI(mood);
+    }
+
+    function setActive(activeItem) {
+        navItems.forEach(i => i.classList.remove('active'));
+        activeItem.classList.add('active');
+    }
+
+    // স্ক্রল করলে মুড পরিবর্তন
+    let isScrolling;
+    scroller.addEventListener('scroll', () => {
+        window.clearTimeout(isScrolling);
+        isScrolling = setTimeout(() => {
+            let center = scroller.scrollLeft + scroller.offsetWidth / 2;
+            navItems.forEach(item => {
+                let itemCenter = item.offsetLeft + item.offsetWidth / 2;
+                if (Math.abs(center - itemCenter) < 40) {
+                    setActive(item);
+                    updateUI(item.getAttribute('data-mood'));
+                }
+            });
+        }, 100);
+    });
+
+    function openModal(t, b) {
+        document.getElementById('m-title').innerText = t;
+        document.getElementById('m-body').innerText = b;
+        document.getElementById('storyModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('storyModal').style.display = 'none';
+    }
+
+    window.onload = () => updateUI("বিষণ্ণ");
+</script>
+
+</body>
+  </html>
